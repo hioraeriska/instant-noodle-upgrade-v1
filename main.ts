@@ -1,26 +1,24 @@
-// instant-noodle-upgrade-v1
-// Writes the winning one-line upgrade to /output/entry.txt.
-// Node 22 stdlib only. No network, no dynamic code, deterministic.
-
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Script-relative resolution (never process.cwd()).
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-
+// One Instant Noodle Pack, One Genius Upgrade — entry writer.
 const LINE =
   "Fry one egg in the noodle oil until its edges lace crisp, then drop it in whole — the yolk breaks like sauce and the broth turns gold.";
 
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+
 function outputDir(): string {
-  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  return process.env.MAKEFUN_OUTPUT_DIR || "/output";
+}
+
+function entryPath(): string {
+  return join(outputDir(), "entry.txt");
 }
 
 function main(): void {
-  void SCRIPT_DIR;
-  const dir = outputDir();
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "entry.txt"), LINE + "\n", "utf8");
+  mkdirSync(outputDir(), { recursive: true });
+  writeFileSync(entryPath(), LINE + "\n", "utf8");
 }
 
 main();
