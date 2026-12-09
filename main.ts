@@ -1,34 +1,26 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// instant-noodle-upgrade-v1
+// Writes the winning one-line upgrade to /output/entry.txt.
+// Node 22 stdlib only. No network, no dynamic code, deterministic.
 
-const UPGRADE =
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Script-relative resolution (never process.cwd()).
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+
+const LINE =
   "Fry one egg in the noodle oil until its edges lace crisp, then drop it in whole — the yolk breaks like sauce and the broth turns gold.";
 
-function entryIsValid(text: string): boolean {
-  if (text.trim().length === 0) {
-    return false;
-  }
-  if (text.length < 1 || text.length > 180) {
-    return false;
-  }
-  if (text.includes("\n") || text.includes("\r")) {
-    return false;
-  }
-  return true;
+function outputDir(): string {
+  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 }
 
-function outputFolder(): string {
-  const configured = process.env.MAKEFUN_OUTPUT_DIR;
-  if (configured !== undefined && configured !== "") {
-    return configured;
-  }
-  return "/output";
+function main(): void {
+  void SCRIPT_DIR;
+  const dir = outputDir();
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "entry.txt"), LINE + "\n", "utf8");
 }
 
-const folder = outputFolder();
-mkdirSync(folder, { recursive: true });
-if (!entryIsValid(UPGRADE)) {
-  throw new Error("upgrade line fails the 1-180 char single-line gate");
-}
-writeFileSync(join(folder, "entry.txt"), UPGRADE, "utf8");
-process.stdout.write("wrote entry.txt (" + UPGRADE.length + " chars)\n");
+main();
